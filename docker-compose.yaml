@@ -1,0 +1,50 @@
+# Specify the Docker Compose file format version
+version: '3.6'
+
+# Define the services (containers) that make up your application
+services:
+
+  # Backend service definition
+  backend:
+    # Build the backend image from the Dockerfile in ./backend directory
+    build: backend
+    # Assign a hostname inside the Docker network for backend
+    hostname: backend-host
+    # Mount local backend folder into /app inside the container
+    volumes:
+      - ./backend:/app
+    # Map container port 8000 to host port 8000 (accessible via localhost:8000)
+    ports:
+      - "8000:8000"
+    # Connect backend to the custom network
+    networks:
+      - app-network
+
+  # Frontend service definition
+  frontend:
+    # Build the frontend image from the Dockerfile in ./frontend directory
+    build: frontend
+    # Assign a hostname inside the Docker network for frontend
+    hostname: frontend-host
+    # Mount local frontend folder into /app inside the container
+    volumes:
+      - ./frontend:/app
+    # Set environment variable so frontend knows backend API URL
+    environment:
+      - BACKEND_URL=http://backend-host:8000/api
+    # Map container port 3000 to host port 3000 (accessible via localhost:3000)
+    ports:
+      - "3000:3000"
+    # Legacy way to link frontend with backend (not needed if using networks)
+    links:
+      - backend
+    # Ensure backend starts before frontend
+    depends_on:
+      - backend
+    # Connect frontend to the custom network
+    networks:
+      - app-network
+
+# Define the custom network so containers can communicate by hostname
+networks:
+  app-network: {}
